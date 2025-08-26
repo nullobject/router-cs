@@ -6,11 +6,16 @@
   ])
 ];
 
-Console.WriteLine(Search(["foo"], routes));
-Console.WriteLine(Search(["foo", "hello"], routes));
-Console.WriteLine(Search(["foo", "hello", "bar"], routes));
+Console.WriteLine(Search("/foo", routes));
+Console.WriteLine(Search("/foo/hello", routes));
+Console.WriteLine(Search("/foo/hello/bar", routes));
 
-string? Search(string[] tokens, Node[] routes)
+string? Search(string path, Node[] routes)
+{
+    return Search_(Tokenize(path), routes);
+}
+
+string? Search_(string[] tokens, Node[] routes)
 {
     bool match = routes[0].Token == "*" || routes[0].Token == tokens[0];
 
@@ -24,8 +29,13 @@ string? Search(string[] tokens, Node[] routes)
     }
     else
     {
-        return match ? Search(tokens[1..], routes[0].Children) : Search(tokens, routes[1..]);
+        return match ? Search_(tokens[1..], routes[0].Children) : Search_(tokens, routes[1..]);
     }
+}
+
+string[] Tokenize(string path)
+{
+    return path.Split('/')[1..];
 }
 
 public record Node(string Token, string? Response, Node[] Children);
